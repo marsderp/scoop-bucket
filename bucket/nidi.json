@@ -1,5 +1,5 @@
 {
-    "version": "0.22.0",
+    "version": "0.22.1",
     "description": "Chat, mail and AI services in one window",
     "homepage": "https://github.com/marsderp/scoop-bucket",
     "license": "Proprietary",
@@ -9,8 +9,8 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://nidi.marsdoo.com/v0.22.0/Nidi_0.22.0_x64_en-US.msi#/dl.msi_",
-            "hash": "2484e53aa752e4d584fdbe62c13128018bc7bd4c45df56e794a15d7ace7745ce"
+            "url": "https://nidi.marsdoo.com/v0.22.1/Nidi_0.22.1_x64_en-US.msi#/dl.msi_",
+            "hash": "555b3fba9952f9e7e13ce8aa60e01e1b970bbfaeab2bf2a2f309307d4e7ee94f"
         }
     },
     "pre_install": [
