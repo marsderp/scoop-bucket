@@ -10,6 +10,8 @@ public static class W {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
   [DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out RECT r, int s);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
@@ -40,15 +42,25 @@ foreach ($size in @(@(1920,1080), @(1600,900), @(1366,768))) {
 }
 $sw = [W]::GetSystemMetrics(0); $sh = [W]::GetSystemMetrics(1); Write-Host "screen ${sw}x${sh}"
 
+function Rect() { $r = New-Object W+RECT; [W]::DwmGetWindowAttribute($script:h, 9, [ref]$r, 16) | Out-Null; $r }
 function Shot($name) {
-  $r = New-Object W+RECT
-  [W]::DwmGetWindowAttribute($script:h, 9, [ref]$r, 16) | Out-Null  # extended frame bounds, no shadow
+  $r = Rect
+  $bmp = New-Object System.Drawing.Bitmap $sw, $sh
+  [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+  $bmp.Save("$out\$name-full.png", [System.Drawing.Imaging.ImageFormat]::Png)
   $w = $r.R - $r.L; $hh = $r.B - $r.T
-  $bmp = New-Object System.Drawing.Bitmap $w, $hh
-  $g = [System.Drawing.Graphics]::FromImage($bmp)
-  $g.CopyFromScreen($r.L, $r.T, 0, 0, $bmp.Size)
-  $bmp.Save("$out\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
-  Write-Host "saved $name ${w}x${hh}"
+  $crop = $bmp.Clone((New-Object System.Drawing.Rectangle $r.L, $r.T, $w, $hh), $bmp.PixelFormat)
+  $crop.Save("$out\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+  Write-Host "saved $name ${w}x${hh} at $($r.L),$($r.T)"
+}
+function Click($x, $y) {
+  $r = Rect
+  $px = if ($x -lt 0) { $r.R + $x } else { $r.L + $x }
+  $py = if ($y -lt 0) { $r.B + $y } else { $r.T + $y }
+  [W]::SetCursorPos($px, $py) | Out-Null; Start-Sleep -Milliseconds 200
+  [W]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [W]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+  Start-Sleep -Milliseconds 300
+  [W]::SetCursorPos($r.R + 200, $r.T + 200) | Out-Null   # park the pointer outside the window
 }
 function Full($name) {
   $bmp = New-Object System.Drawing.Bitmap $sw, $sh
@@ -92,11 +104,13 @@ foreach ($theme in @('light', 'dark')) {
   [W]::MoveWindow($script:h, 20, 20, $ww, $wh, $true) | Out-Null
   [W]::SetForegroundWindow($script:h) | Out-Null
   Start-Sleep 30
-  Full "debug-full-$theme"
-  Keys @($CTRL) 0x36; Start-Sleep 20; Shot "main-chatgpt-$theme"   # Ctrl+6 ChatGPT
-  Keys @($CTRL) 0x38; Start-Sleep 20; Shot "main-perplexity-$theme" # Ctrl+8 Perplexity
-  Keys @($CTRL) 0x44; Start-Sleep 3; Shot "drawer-$theme"; Keys @() 0x1B; Start-Sleep 2   # Ctrl+D, Esc
-  Keys @($CTRL) 0x50; Start-Sleep 4; Shot "settings-$theme"; Keys @() 0x1B; Start-Sleep 2 # Ctrl+P
+  Shot "start-$theme"
+  Click 34 333; Start-Sleep 25; Shot "main-chatgpt-$theme"
+  Click 34 441; Start-Sleep 25; Shot "main-perplexity-$theme"
+  Click 34 387; Start-Sleep 20; Shot "main-claude-$theme"
+  Click 34 333; Start-Sleep 3
+  Click 34 486; Start-Sleep 3; Shot "drawer-$theme"; Click 34 486; Start-Sleep 2
+  Click 34 -35; Start-Sleep 4; Shot "settings-$theme"
   Start-Process $exe.FullName -ArgumentList '--quit' -Wait
   Start-Sleep 8
   Get-Process -Id $proc.Id -ErrorAction SilentlyContinue | Stop-Process -Force
