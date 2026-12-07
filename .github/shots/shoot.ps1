@@ -85,7 +85,7 @@ Write-Host "msiexec exit $($p.ExitCode)"
 $cfgDir = "$env:APPDATA\com.marsderp.nidi"; New-Item -ItemType Directory -Force $cfgDir | Out-Null
 Copy-Item "$env:GITHUB_WORKSPACE\.github\shots\config.json" "$cfgDir\config.json"
 
-foreach ($theme in @('light', 'dark')) {
+foreach ($theme in @('warmup', 'light', 'dark')) {
   $val = if ($theme -eq 'light') { 1 } else { 0 }
   $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
   New-Item -Force $k -ErrorAction SilentlyContinue | Out-Null
@@ -106,6 +106,8 @@ foreach ($theme in @('light', 'dark')) {
   [W]::SetForegroundWindow($script:h) | Out-Null
   Start-Sleep 30
   Shot "start-$theme"
+  if ($theme -eq 'warmup') { Click 34 333; Start-Sleep 20; Shot "warmup-click" }
+  if ($theme -ne 'warmup') {
   Click 34 333; Start-Sleep 25; Shot "main-chatgpt-$theme"
   Click 34 441; Start-Sleep 25; Shot "main-perplexity-$theme"
   Click 34 387; Start-Sleep 20; Shot "main-claude-$theme"
@@ -114,6 +116,7 @@ foreach ($theme in @('light', 'dark')) {
   Click 34 -35; Start-Sleep 4; Shot "settings-$theme"
   Click 412 122; Start-Sleep 3; Shot "settings-services-$theme"
   Click 504 122; Start-Sleep 3; Shot "settings-workspaces-$theme"
+  }
   Start-Process $exe.FullName -ArgumentList '--quit' -Wait
   Start-Sleep 8
   Get-Process -Id $proc.Id -ErrorAction SilentlyContinue | Stop-Process -Force
