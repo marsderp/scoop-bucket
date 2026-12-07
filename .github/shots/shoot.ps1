@@ -92,6 +92,7 @@ foreach ($theme in @('light', 'dark')) {
   Set-ItemProperty $k AppsUseLightTheme $val -Type DWord; Set-ItemProperty $k SystemUsesLightTheme $val -Type DWord
 
   $exe = Get-ChildItem "$env:ProgramFiles\Nidi\*.exe" | Where-Object { $_.Name -notmatch 'unins' } | Select-Object -First 1
+  (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
   $proc = Start-Process $exe.FullName -PassThru
   $script:h = [IntPtr]::Zero
   for ($i = 0; $i -lt 60 -and $script:h -eq [IntPtr]::Zero; $i++) {
@@ -111,6 +112,8 @@ foreach ($theme in @('light', 'dark')) {
   Click 34 333; Start-Sleep 3
   Click 34 486; Start-Sleep 3; Shot "drawer-$theme"; Click 34 486; Start-Sleep 2
   Click 34 -35; Start-Sleep 4; Shot "settings-$theme"
+  Click 412 122; Start-Sleep 3; Shot "settings-services-$theme"
+  Click 504 122; Start-Sleep 3; Shot "settings-workspaces-$theme"
   Start-Process $exe.FullName -ArgumentList '--quit' -Wait
   Start-Sleep 8
   Get-Process -Id $proc.Id -ErrorAction SilentlyContinue | Stop-Process -Force
