@@ -1,0 +1,21 @@
+# Temporary: removed again before the README change merges.
+name: screenshots
+on:
+  push:
+    branches: [claude/project-thread-yc5v9c]
+    paths: ['.github/shots/**', '.github/workflows/screenshots.yml']
+permissions:
+  contents: read
+jobs:
+  shoot:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: .github/shots/shoot.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-shots
+          path: out/
