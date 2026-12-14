@@ -2,6 +2,31 @@
 
 Nidi installs through [Scoop](https://scoop.sh). It needs 64-bit Windows 10 or 11.
 
+## Screenshots
+
+The images follow your GitHub theme, light or dark. The services shown are not signed in.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/main-dark.png">
+  <img src="screenshots/main-light.png" alt="Nidi on Windows: main window with the service sidebar" width="800">
+</picture>
+
+Services in one window, each with its own login.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/workspaces-dark.png">
+  <img src="screenshots/workspaces-light.png" alt="Nidi on Windows: workspace list open beside the sidebar" width="800">
+</picture>
+
+Workspaces group services. Switch from the sidebar or with a shortcut.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/settings-dark.png">
+  <img src="screenshots/settings-light.png" alt="Nidi on Windows: Services tab in Settings" width="800">
+</picture>
+
+Settings lists every service with its workspace and whether it stays live or sleeps.
+
 ## Before you start
 
 You need Scoop. If `scoop --version` in PowerShell gives an error, install Scoop first. Open PowerShell (not as administrator) and run:
