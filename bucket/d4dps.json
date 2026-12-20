@@ -1,5 +1,5 @@
 {
-    "version": "0.6.1",
+    "version": "0.7.0",
     "description": "Screen-only Diablo IV DPS meter with in-game overlay, sessions and comparisons",
     "homepage": "https://github.com/marsderp/packages/tree/main/d4dps",
     "license": "Proprietary",
@@ -10,8 +10,8 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/marsderp/packages/releases/download/d4dps-v0.6.1/D4DPS_0.6.1_x64_portable.exe#/D4DPS.exe",
-            "hash": "38b7433006e4318eee9420041e83dc65ce8afcbdab4512b11874f194d8c2fcec"
+            "url": "https://github.com/marsderp/packages/releases/download/d4dps-v0.7.0/D4DPS_0.7.0_x64_portable.exe#/D4DPS.exe",
+            "hash": "c51f33e3abd1ba381f59de118748f4deea58dd297a29e467f61ae2e859c8ea37"
         }
     },
     "bin": "D4DPS.exe",
