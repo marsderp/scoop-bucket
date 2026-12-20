@@ -4,39 +4,14 @@ Apps in this bucket install through [Scoop](https://scoop.sh). They need 64-bit 
 
 | App | What it is | Install |
 | --- | --- | --- |
-| [Nidi](#nidi) | Chat, mail and AI services in one window | `scoop install marsderp/nidi` |
-| [D4 DPS](#d4-dps) | Screen-only Diablo IV DPS meter with an in-game overlay | `scoop install marsderp/d4dps` |
+| [Nidi](https://github.com/marsderp/packages/tree/main/nidi) | Chat, mail and AI services in one window | `scoop install marsderp/nidi` |
+| [D4 DPS](https://github.com/marsderp/packages/tree/main/d4dps) | Screen-only Diablo IV DPS meter with an in-game overlay | `scoop install marsderp/d4dps` |
 
 The installers come from the releases of [marsderp/packages](https://github.com/marsderp/packages).
 
 # Nidi
 
-Nidi needs 64-bit Windows 10 or 11.
-
-## Screenshots
-
-The images follow your GitHub theme, light or dark. The services shown are not signed in.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/main-dark.png">
-  <img src="screenshots/main-light.png" alt="Nidi on Windows: main window with the service sidebar" width="800">
-</picture>
-
-Services in one window, each with its own login.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/workspaces-dark.png">
-  <img src="screenshots/workspaces-light.png" alt="Nidi on Windows: workspace list open beside the sidebar" width="800">
-</picture>
-
-Workspaces group services. Switch from the sidebar or with a shortcut.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/settings-dark.png">
-  <img src="screenshots/settings-light.png" alt="Nidi on Windows: Services tab in Settings" width="800">
-</picture>
-
-Settings lists every service with its workspace and whether it stays live or sleeps.
+What it does and screenshots: [Nidi](https://github.com/marsderp/packages/tree/main/nidi).
 
 ## Before you start
 
@@ -97,7 +72,7 @@ Installing through Scoop normally shows no SmartScreen warning. If you see "Wind
 
 # D4 DPS
 
-A DPS meter for Diablo IV that reads the damage numbers on screen. It doesn't read game memory or change game files. Run Diablo IV in borderless windowed mode so the overlay can show.
+What it does and screenshots: [D4 DPS](https://github.com/marsderp/packages/tree/main/d4dps). Run Diablo IV in borderless windowed mode so the overlay can show.
 
 Add the bucket as shown for Nidi above (skip it if you already did), then:
 
@@ -108,7 +83,3 @@ scoop install marsderp/d4dps
 Windows asks once for administrator permission. Then open D4 DPS from the Start menu. F9 shows or hides its window.
 
 Update with `scoop update d4dps`. Remove with `scoop uninstall d4dps`; to also remove its sessions and settings, delete `%APPDATA%\com.marsderp.d4dps`.
-
-## For the maintainer
-
-Each app's release workflow sets `version`, the URL, the hash, `checkver` and `autoupdate` in `bucket/<app>.json` through the shared publish step in [marsderp/packages](https://github.com/marsderp/packages). Don't edit those fields by hand. Installer and uninstaller scripts and notes are edited here.
