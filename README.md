@@ -33,12 +33,11 @@ scoop install git
 ```powershell
 scoop bucket add marsderp https://github.com/marsderp/scoop-bucket
 scoop install marsderp/nidi
-scoop hold nidi
 ```
 
 Windows asks once for administrator permission, because Nidi installs into Program Files with its normal installer. Then open Nidi from the Start menu.
 
-`scoop hold nidi` stops `scoop update *` from reinstalling Nidi, because Nidi updates itself.
+You don't need `scoop hold`. Nidi updates itself, and when it is already on the newest version, `scoop update` skips the installer and only records the version.
 
 ## Updates
 

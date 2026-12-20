@@ -15,11 +15,26 @@
         }
     },
     "pre_install": [
-        "# Close a running D4 DPS so the installer can replace its files.",
-        "Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path -like \"$env:ProgramFiles\\D4DPS\\*.exe\" } | Stop-Process -Force -ErrorAction SilentlyContinue"
+        "# D4 DPS updates itself. If the installed copy is already at this version or newer,",
+        "# skip the installer, so 'scoop update' only records the version.",
+        "$keys = 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*', 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'",
+        "$have = Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'D4DPS' -and $_.PSChildName -match '^\\{' } | Select-Object -First 1",
+        "$current = $false",
+        "if ($have) { try { $current = [version]($have.DisplayVersion -replace '[^0-9.].*$', '') -ge [version]($version -replace '[^0-9.].*$', '') } catch { } }",
+        "if (-not $current) {",
+        "    # Close a running D4 DPS so the installer can replace its files.",
+        "    Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path -like \"$env:ProgramFiles\\D4DPS\\*.exe\" } | Stop-Process -Force -ErrorAction SilentlyContinue",
+        "}"
     ],
     "installer": {
         "script": [
+            "# D4 DPS updates itself. If the installed copy is already at this version or newer,",
+            "# skip the installer, so 'scoop update' only records the version.",
+            "$keys = 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*', 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'",
+            "$have = Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'D4DPS' -and $_.PSChildName -match '^\\{' } | Select-Object -First 1",
+            "$current = $false",
+            "if ($have) { try { $current = [version]($have.DisplayVersion -replace '[^0-9.].*$', '') -ge [version]($version -replace '[^0-9.].*$', '') } catch { } }",
+            "if ($current) { Write-Host \"D4 DPS $($have.DisplayVersion) is already installed (it updated itself). Nothing to do.\"; return }",
             "Copy-Item \"$dir\\dl.msi_\" \"$dir\\D4DPS.msi\"",
             "$p = Start-Process msiexec.exe -ArgumentList '/i', \"`\"$dir\\D4DPS.msi`\"\", '/passive', '/norestart' -Wait -PassThru",
             "if ($p.ExitCode -notin 0, 3010) { throw \"D4 DPS installer failed with exit code $($p.ExitCode)\" }"
