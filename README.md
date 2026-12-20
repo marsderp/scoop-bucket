@@ -1,6 +1,17 @@
-# Nidi for Windows
+# marsderp apps for Windows
 
-Nidi installs through [Scoop](https://scoop.sh). It needs 64-bit Windows 10 or 11.
+Apps in this bucket install through [Scoop](https://scoop.sh). They need 64-bit Windows 10 or 11.
+
+| App | What it is | Install |
+| --- | --- | --- |
+| [Nidi](#nidi) | Chat, mail and AI services in one window | `scoop install marsderp/nidi` |
+| [D4 DPS](#d4-dps) | Screen-only Diablo IV DPS meter with an in-game overlay | `scoop install marsderp/d4dps` |
+
+The installers come from the releases of [marsderp/packages](https://github.com/marsderp/packages).
+
+# Nidi
+
+Nidi needs 64-bit Windows 10 or 11.
 
 ## Screenshots
 
@@ -84,6 +95,20 @@ scoop bucket rm marsderp
 
 Installing through Scoop normally shows no SmartScreen warning. If you see "Windows protected your PC", click More info, then Run anyway.
 
+# D4 DPS
+
+A DPS meter for Diablo IV that reads the damage numbers on screen. It doesn't read game memory or change game files. Run Diablo IV in borderless windowed mode so the overlay can show.
+
+Add the bucket as shown for Nidi above (skip it if you already did), then:
+
+```powershell
+scoop install marsderp/d4dps
+```
+
+Windows asks once for administrator permission. Then open D4 DPS from the Start menu. F9 shows or hides its window.
+
+Update with `scoop update d4dps`. Remove with `scoop uninstall d4dps`; to also remove its sessions and settings, delete `%APPDATA%\com.marsderp.d4dps`.
+
 ## For the maintainer
 
-Nidi's release workflow sets the version, URL and hash in `bucket/nidi.json`. Don't edit them by hand.
+Each app's release workflow sets `version`, the URL, the hash, `checkver` and `autoupdate` in `bucket/<app>.json` through the shared publish step in [marsderp/packages](https://github.com/marsderp/packages). Don't edit those fields by hand. Installer and uninstaller scripts and notes are edited here.

@@ -1,0 +1,46 @@
+{
+    "version": "0.0.0",
+    "description": "Screen-only Diablo IV DPS meter with in-game overlay, sessions and comparisons",
+    "homepage": "https://github.com/marsderp/packages",
+    "license": "Proprietary",
+    "notes": [
+        "D4 DPS is installed with its own .msi into Program Files.",
+        "Windows asks once for administrator permission during install and uninstall.",
+        "Run Diablo IV in borderless windowed mode so the overlay can show."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/marsderp/packages/releases/download/d4dps-v0.0.0/D4DPS_0.0.0_x64_en-US.msi#/dl.msi_",
+            "hash": ""
+        }
+    },
+    "pre_install": [
+        "# Close a running D4 DPS so the installer can replace its files.",
+        "Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path -like \"$env:ProgramFiles\\D4DPS\\*.exe\" } | Stop-Process -Force -ErrorAction SilentlyContinue"
+    ],
+    "installer": {
+        "script": [
+            "Copy-Item \"$dir\\dl.msi_\" \"$dir\\D4DPS.msi\"",
+            "$p = Start-Process msiexec.exe -ArgumentList '/i', \"`\"$dir\\D4DPS.msi`\"\", '/passive', '/norestart' -Wait -PassThru",
+            "if ($p.ExitCode -notin 0, 3010) { throw \"D4 DPS installer failed with exit code $($p.ExitCode)\" }"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path -like \"$env:ProgramFiles\\D4DPS\\*.exe\" } | Stop-Process -Force -ErrorAction SilentlyContinue",
+            "$keys = 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*', 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'",
+            "$app = Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'D4DPS' -and $_.PSChildName -match '^\\{' } | Select-Object -First 1",
+            "if ($app) {",
+            "    $p = Start-Process msiexec.exe -ArgumentList '/x', $app.PSChildName, '/passive', '/norestart' -Wait -PassThru",
+            "    if ($p.ExitCode -notin 0, 1605, 3010) { throw \"D4 DPS uninstaller failed with exit code $($p.ExitCode)\" }",
+            "} else { Write-Host 'D4 DPS is not installed in Windows, nothing to remove.' }"
+        ]
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/marsderp/packages/releases/download/d4dps-v$version/D4DPS_$version_x64_en-US.msi#/dl.msi_"
+            }
+        }
+    }
+}
