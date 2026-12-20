@@ -2,7 +2,10 @@
     "version": "0.8.0",
     "description": "Screen-only Diablo IV DPS meter with in-game overlay, sessions and comparisons",
     "homepage": "https://github.com/marsderp/packages/tree/main/d4dps",
-    "license": "Proprietary",
+    "license": {
+        "identifier": "GPL-3.0-or-later",
+        "url": "https://github.com/marsderp/d4-dps/blob/main/LICENSE"
+    },
     "notes": [
         "D4 DPS is portable: no installer and no administrator permission.",
         "Settings and sessions are kept in $persist_dir\\data. An earlier installed copy's sessions are copied there on first start.",
