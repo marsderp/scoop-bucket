@@ -79,6 +79,8 @@ Add the bucket as shown for Nidi above (skip it if you already did), then:
 scoop install marsderp/d4dps
 ```
 
-Windows asks once for administrator permission. Then open D4 DPS from the Start menu. F9 shows or hides its window.
+D4 DPS is portable, so there is no installer and no administrator prompt. Open it from the Start menu (Scoop Apps) or run `d4dps`. F9 shows or hides its window.
 
-Update with `scoop update d4dps`. Remove with `scoop uninstall d4dps`; to also remove its sessions and settings, delete `%APPDATA%\com.marsderp.d4dps`.
+It updates itself. `scoop update d4dps` works too. Remove with `scoop uninstall d4dps`; add `-p` to also remove its sessions and settings.
+
+Without Scoop, download `D4DPS_<version>_x64_portable.exe` from [Releases](https://github.com/marsderp/packages/releases?q=d4dps) and run it from any folder. It keeps its data in a `data` folder next to it.

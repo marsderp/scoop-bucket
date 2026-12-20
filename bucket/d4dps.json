@@ -1,60 +1,31 @@
 {
     "version": "0.5.0",
     "description": "Screen-only Diablo IV DPS meter with in-game overlay, sessions and comparisons",
-    "homepage": "https://github.com/marsderp/packages",
+    "homepage": "https://github.com/marsderp/packages/tree/main/d4dps",
     "license": "Proprietary",
     "notes": [
-        "D4 DPS is installed with its own .msi into Program Files.",
-        "Windows asks once for administrator permission during install and uninstall.",
+        "D4 DPS is portable: no installer and no administrator permission.",
+        "Settings and sessions are kept in $persist_dir\\data. An earlier installed copy's sessions are copied there on first start.",
         "Run Diablo IV in borderless windowed mode so the overlay can show."
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/marsderp/packages/releases/download/d4dps-v0.5.0/D4DPS_0.5.0_x64_en-US.msi#/dl.msi_",
-            "hash": "fefeae2559248f0d37f9042c5f04467caef7f13c50ea1c04cc6d4b7a432616fa"
+            "url": "https://github.com/marsderp/packages/releases/download/d4dps-v0.5.0/D4DPS_0.5.0_x64_portable.exe#/D4DPS.exe",
+            "hash": "fd2c11099500b21e38dc8b93f4a3480dab1c12087c969710bfe0117abc6bb1d6"
         }
     },
-    "pre_install": [
-        "# D4 DPS updates itself. If the installed copy is already at this version or newer,",
-        "# skip the installer, so 'scoop update' only records the version.",
-        "$keys = 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*', 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'",
-        "$have = Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'D4DPS' -and $_.PSChildName -match '^\\{' } | Select-Object -First 1",
-        "$current = $false",
-        "if ($have) { try { $current = [version]($have.DisplayVersion -replace '[^0-9.].*$', '') -ge [version]($version -replace '[^0-9.].*$', '') } catch { } }",
-        "if (-not $current) {",
-        "    # Close a running D4 DPS so the installer can replace its files.",
-        "    Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path -like \"$env:ProgramFiles\\D4DPS\\*.exe\" } | Stop-Process -Force -ErrorAction SilentlyContinue",
-        "}"
+    "bin": "D4DPS.exe",
+    "shortcuts": [
+        [
+            "D4DPS.exe",
+            "D4 DPS"
+        ]
     ],
-    "installer": {
-        "script": [
-            "# D4 DPS updates itself. If the installed copy is already at this version or newer,",
-            "# skip the installer, so 'scoop update' only records the version.",
-            "$keys = 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*', 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'",
-            "$have = Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'D4DPS' -and $_.PSChildName -match '^\\{' } | Select-Object -First 1",
-            "$current = $false",
-            "if ($have) { try { $current = [version]($have.DisplayVersion -replace '[^0-9.].*$', '') -ge [version]($version -replace '[^0-9.].*$', '') } catch { } }",
-            "if ($current) { Write-Host \"D4 DPS $($have.DisplayVersion) is already installed (it updated itself). Nothing to do.\"; return }",
-            "Copy-Item \"$dir\\dl.msi_\" \"$dir\\D4DPS.msi\"",
-            "$p = Start-Process msiexec.exe -ArgumentList '/i', \"`\"$dir\\D4DPS.msi`\"\", '/passive', '/norestart' -Wait -PassThru",
-            "if ($p.ExitCode -notin 0, 3010) { throw \"D4 DPS installer failed with exit code $($p.ExitCode)\" }"
-        ]
-    },
-    "uninstaller": {
-        "script": [
-            "Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path -like \"$env:ProgramFiles\\D4DPS\\*.exe\" } | Stop-Process -Force -ErrorAction SilentlyContinue",
-            "$keys = 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*', 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'",
-            "$app = Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'D4DPS' -and $_.PSChildName -match '^\\{' } | Select-Object -First 1",
-            "if ($app) {",
-            "    $p = Start-Process msiexec.exe -ArgumentList '/x', $app.PSChildName, '/passive', '/norestart' -Wait -PassThru",
-            "    if ($p.ExitCode -notin 0, 1605, 3010) { throw \"D4 DPS uninstaller failed with exit code $($p.ExitCode)\" }",
-            "} else { Write-Host 'D4 DPS is not installed in Windows, nothing to remove.' }"
-        ]
-    },
+    "persist": "data",
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/marsderp/packages/releases/download/d4dps-v$version/D4DPS_$version_x64_en-US.msi#/dl.msi_"
+                "url": "https://github.com/marsderp/packages/releases/download/d4dps-v$version/D4DPS_$version_x64_portable.exe#/D4DPS.exe"
             }
         }
     },
